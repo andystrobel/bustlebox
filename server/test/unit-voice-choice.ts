@@ -60,6 +60,7 @@ const agentForPrompt = { name: "Juno", systemPrompt: "", responseLanguage: "de" 
 const withVocab = voiceInstructions({ agent: agentForPrompt, project: { title: "P", instructions: "" }, userName: "Sam", language: "de", summary: null, terms: ["MVP", "Postgres"] });
 check("the voice's instructions name the vocabulary (for providers without a recognition field)", /Words the user uses \(names and terms\): MVP, Postgres\./.test(withVocab));
 check("no vocabulary, no line", !/Words the user uses/.test(voiceInstructions({ agent: agentForPrompt, project: { title: "P", instructions: "" }, userName: null, language: "de", summary: null })));
+check("the voice hands memory and instruction requests to the work session", /remember something.*call give_task/.test(withVocab) && /Never say that you cannot remember/.test(withVocab));
 check("OpenAI gets the names as transcription prompt", ot.session.audio.input.transcription.prompt === "Names: Juno, Sam, Checkout-Redesign.");
 
 // Storage: round trip, and older agents (before the column) read as empty.

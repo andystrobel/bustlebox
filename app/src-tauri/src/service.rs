@@ -121,7 +121,7 @@ fn home() -> Result<PathBuf, String> {
     std::env::var("HOME").map(PathBuf::from).map_err(|_| "HOME not set".to_string())
 }
 
-fn data_dir() -> Result<PathBuf, String> {
+pub(crate) fn data_dir() -> Result<PathBuf, String> {
     if let Ok(dir) = std::env::var("BUSTLEBOX_DATA_DIR") {
         return Ok(PathBuf::from(dir));
     }

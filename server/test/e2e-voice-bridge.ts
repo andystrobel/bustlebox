@@ -73,6 +73,16 @@ for (const runtime of process.env.E2E_ONLY_APPROVAL === "1" ? [] : runtimes) {
   const status = await tool("get_status");
   check(`${runtime}: get_status after the work`, status.ok === true && status.activity === "idle" && /4\.2\.7/.test(String(status.last_result)), JSON.stringify(status).slice(0, 200));
 
+  // 1b. The user writes in the chat during the call: the voice hears about it (context only),
+  // the agent answers it in its session and the result is reported like a task's.
+  t0 = Date.now();
+  await api("POST", `/api/projects/${project.id}/messages`, { text: "Wie heißt die Überschrift der README? Nur die Überschrift." });
+  const chat = await waitReport(sid, t0, /^\[Chat\]/, 10_000);
+  check(`${runtime}: a chat message during the call reaches the voice as context`, !!chat && chat.respond === false && /Überschrift der README/.test(chat.text), chat?.text.slice(0, 160));
+  done = await waitReport(sid, t0, FINISHED);
+  check(`${runtime}: the answer to the chat message is reported`, !!done && /Wetterstation/.test(done.text), done?.text.slice(0, 160).replace(/\s+/g, " "));
+  check(`${runtime}: the chat message is passed on once`, reports(sid, t0).filter((r) => /^\[Chat\]/.test(r.text)).length === 1);
+
   // 2. A task that fails (the file does not exist).
   t0 = Date.now();
   await tool("give_task", { task: "Lies die Datei gibt-es-nicht.txt im Projektordner und sag mir ihre erste Zeile." });

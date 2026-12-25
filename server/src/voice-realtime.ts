@@ -253,7 +253,7 @@ export const VOICE_TOOLS = [
     type: "function",
     name: "give_task",
     description:
-      "Do real work in your work session (files, code, tools, research). Use it for everything that needs doing, checking or looking up. Pass the user's request as they said it, short; add nothing they did not ask for (no extra details, sources or formats): every addition makes the work slower. Returns at once; the result comes back later as a [Work] message.",
+      "Do real work in your work session (files, code, tools, research, your memory and your instructions). Use it for everything that needs doing, checking or looking up, and whenever the user wants you to remember something or to change how you work or talk from now on. Pass the user's request as they said it, short; add nothing they did not ask for (no extra details, sources or formats): every addition makes the work slower. Returns at once; the result comes back later as a [Work] message.",
     parameters: {
       type: "object",
       properties: { task: { type: "string", description: "The user's request in their own words, as short as they said it; only resolve references (\"there\", \"that file\") from the conversation." } },
@@ -311,6 +311,8 @@ export function voiceInstructions(input: {
   userName: string | null;
   language: string;
   summary: string | null;
+  /** Earlier calls and the latest chat messages (`voiceHistory` in voice.ts); "" = none. */
+  history?: string;
   terms?: string[];
 }): string {
   const { agent, project, userName, summary } = input;
@@ -323,10 +325,14 @@ export function voiceInstructions(input: {
     persona ? `Your character and instructions (stay in this character):\n${persona}` : "",
     `Project of this call: "${project.title}".${project.instructions ? `\nProject instructions:\n${project.instructions.slice(0, 1500)}` : ""}`,
     summary ? `What happened in this project so far (summary):\n${summary.slice(0, 2500)}` : "",
+    input.history ? `What you and the user said recently (earlier calls and the latest chat messages, oldest first):\n${input.history}` : "",
     // Providers without a recognition field (GPT-Live, Gemini) learn the words here (docs/voice.md, "Vocabulary").
     terms.length ? `Words the user uses (names and terms): ${terms.join(", ")}. When you hear something that sounds like one of them, it is that word; write and say it exactly like this.` : "",
     "How to work:",
     "- Everything that needs doing, checking or looking up: call give_task, say only a very short confirmation (\"Mach ich.\", \"Schau ich mir an.\"), then be quiet. The user sees that you are working; never fill the silence, never chat to bridge the wait.",
+    "- You do have a memory and instructions that last beyond this call; your work session keeps them. When the user asks you to remember something, or to talk or work differently from now on (also in the chat), call give_task with exactly that request. Never say that you cannot remember or change it.",
+    "- You remember earlier calls and the chat of this project: what is above, and your work session knows the whole history. When the user refers to something earlier that is not above, call give_task with the question (e.g. \"Was hatten wir gestern zu X besprochen?\"). Never say that you do not know what was said before, and never ask the user to send it again.",
+    "- Messages starting with [Chat] are what the user just wrote or sent in the chat during the call. Your work session got it too and is already working on it; do not hand it over again with give_task. When the user says they sent you something, it is that message: wait for its [Work] result, or use steer to add what they say about it.",
     "- Questions and requests are about this call's project unless the user says otherwise. Keep the task as short as the user's words: \"Wie wird das Wetter morgen in Paris?\" stays exactly that; never turn it into a research brief.",
     "- Never invent results. Only say what a [Work] message says. If you do not know, use get_status or say so.",
     "- Never say a task is done (\"Erledigt.\", \"Fertig.\", \"Done.\") before its [Work] result arrived. When you hand something over, only confirm that you are on it.",

@@ -24,6 +24,8 @@ const PROGRESS_GAP_MS = 30_000;
 const SPOKEN_GAP_MS = 5_000;
 /** Longest result text handed to the voice; it summarizes anyway. */
 const RESULT_CHARS = 1500;
+/** Longest chat message of the user handed to the voice during a call. */
+const CHAT_CHARS = 1500;
 
 interface CallState {
   session: VoiceSession;
@@ -44,6 +46,8 @@ interface CallState {
   closed: Map<string, Message>;
   lastProgress: number;
   lastSpoken: number;
+  /** Chat messages of the user already passed on to the voice. */
+  chat: Set<string>;
 }
 
 export type ToolOutput = Record<string, unknown>;
@@ -82,7 +86,7 @@ export class VoiceBridge {
     }
     if (this.calls.has(session.id)) return;
     traceCall(session.id, "bridge", `call started ${session.provider}`);
-    this.calls.set(session.id, { session, reported: new Set(), asked: new Map(), userSpokeAt: 0, tools: new Map(), inTurn: false, closed: new Map(), lastProgress: 0, lastSpoken: 0 });
+    this.calls.set(session.id, { session, reported: new Set(), asked: new Map(), userSpokeAt: 0, tools: new Map(), inTurn: false, closed: new Map(), lastProgress: 0, lastSpoken: 0, chat: new Set() });
     // Long tool calls show up by time, not by an event.
     this.timer ??= setInterval(() => this.checkLongTools(), 3_000);
     this.timer.unref?.();
@@ -100,6 +104,10 @@ export class VoiceBridge {
     if (message.role === "user" && message.voiceSessionId) {
       const call = this.calls.get(message.voiceSessionId);
       if (call && message.parts.some((p) => p.type === "voice" && p.speaker === "user")) call.userSpokeAt = Math.max(call.userSpokeAt, message.createdAt);
+      return;
+    }
+    if (message.role === "user") {
+      this.onChatMessage(message);
       return;
     }
     if (message.role !== "agent") return;
@@ -182,8 +190,26 @@ export class VoiceBridge {
     }
   }
 
+  /**
+   * The user wrote in the chat during the call. It goes to the agent like any chat message;
+   * the voice only hears about it, so it does not hand the same thing over again and knows
+   * what "I sent it to you" refers to.
+   */
+  private onChatMessage(message: Message): void {
+    for (const call of this.calls.values()) {
+      if (call.session.projectId !== message.projectId || message.createdAt < call.session.startedAt || call.chat.has(message.id)) continue;
+      call.chat.add(message.id);
+      const text = message.parts.map((p) => (p.type === "text" ? p.text : "")).join("").trim();
+      const files = message.attachments?.length ?? 0;
+      if (!text && !files) continue;
+      const attached = files ? ` (with ${files} attachment${files === 1 ? "" : "s"})` : "";
+      const body = text.length > CHAT_CHARS ? `${text.slice(0, CHAT_CHARS)} …` : text;
+      this.report(call, `The user wrote in the chat${attached}; your work session got it and works on it:\n${body}`, { respond: false, kind: "chat", prefix: "[Chat]" });
+    }
+  }
+
   /** Sends a report to the app holding the call; it hands it to the voice. */
-  private report(call: CallState, text: string, options: { respond?: boolean; urgent?: boolean; kind: string }): void {
+  private report(call: CallState, text: string, options: { respond?: boolean; urgent?: boolean; kind: string; prefix?: string }): void {
     const respond = options.respond ?? true;
     const now = this.now();
     if (respond && !options.urgent && now - call.lastSpoken < SPOKEN_GAP_MS) {
@@ -192,7 +218,7 @@ export class VoiceBridge {
     }
     if (respond) call.lastSpoken = now;
     traceCall(call.session.id, "bridge", `report ${options.kind}${respond ? "" : " silent"}`);
-    this.deps.bus.emit({ type: "voice.event", sessionId: call.session.id, text: `[Work] ${text}`, respond });
+    this.deps.bus.emit({ type: "voice.event", sessionId: call.session.id, text: `${options.prefix ?? "[Work]"} ${text}`, respond });
   }
 
   /** Runs a tool of the voice. The answer goes back to the voice as the tool's output. */

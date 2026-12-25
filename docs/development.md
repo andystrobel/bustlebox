@@ -99,6 +99,23 @@ package and `latest.json` serve the in-app updater afterwards.
 `UPDATE_DIR=<served folder> UPDATE_BASE_URL=<its address>` also copies the update to a
 self-hosted folder (for builds that list such a server as an extra endpoint).
 
+### Test channel for your own Macs
+
+To try a version on your own machines before everyone gets it, give those Macs their own
+update address: put it as the first line of
+`~/Library/Application Support/Bustlebox/update-endpoint.txt` (https only; lines starting
+with `#` are ignored). The app asks that address first and falls back to the GitHub address.
+Then publish test builds (e.g. version `0.6.75-test.1`) only to that folder:
+
+```bash
+UPDATE_DIR=<served folder> UPDATE_BASE_URL=<its address> scripts/make-dmg.sh
+```
+
+When the version is stable, build it without the suffix and publish it with
+`GITHUB_RELEASE=1` *and* `UPDATE_DIR`, so the test Macs move on to it too. A final version
+is always newer than its test versions. Updates stay signed with the updater key, so the
+own address cannot deliver anything else.
+
 ## Conventions
 
 - **Docs travel with the code.** A change to behaviour described in `docs/` updates the

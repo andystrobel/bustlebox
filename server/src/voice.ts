@@ -218,6 +218,7 @@ export class VoiceService {
       userName: input.userName,
       language: input.language,
       summary: this.db.getSummary(project.id)?.summary ?? null,
+      history: voiceHistory(this.db, project.id, agent.id),
       terms: this.terms(),
     });
     const voice = voiceFor(provider, agent.voices[provider], agent.id, input.language);
@@ -325,6 +326,56 @@ export interface CallStart {
 }
 
 /** A call cannot start; `code` is shown to the user in their language. */
+/** Earlier calls handed to the voice, newest last. */
+const HISTORY_CALLS = 3;
+/** Characters of one earlier call (summary or what was said). */
+const HISTORY_CALL_CHARS = 1200;
+/** Chat messages the summary does not cover yet, at most. */
+const HISTORY_MESSAGES = 12;
+const HISTORY_MESSAGE_CHARS = 500;
+const HISTORY_CHAT_CHARS = 3000;
+
+/**
+ * What the voice should know at the start of a call besides the project summary
+ * (docs/voice.md, "Persona"): the last calls with this agent, and the chat messages written
+ * since the summary (it is only refreshed a while after the last message).
+ */
+export function voiceHistory(db: Database, projectId: string, agentId: string): string {
+  const parts: string[] = [];
+  const calls = db
+    .listVoiceSessions(projectId)
+    .filter((c) => c.agentId === agentId && c.endedAt !== null)
+    .slice(-HISTORY_CALLS);
+  for (const call of calls) {
+    const when = new Date(call.startedAt).toISOString().slice(0, 16).replace("T", " ");
+    let body = call.summary?.trim() ?? "";
+    if (!body) {
+      body = db
+        .listVoiceMessages(call.id)
+        .flatMap((m) => m.parts.flatMap((p) => (p.type === "voice" ? [`${p.speaker === "user" ? "User" : "You"}: ${p.text}`] : [])))
+        .join("\n");
+      body = body.slice(-HISTORY_CALL_CHARS);
+    }
+    if (body) parts.push(`[Earlier call, ${when} UTC]\n${body.slice(0, HISTORY_CALL_CHARS)}`);
+  }
+  const since = db.getSummary(projectId)?.uptoMessageAt ?? 0;
+  const lines = db
+    .messagesSince(projectId, since)
+    .filter((m) => !m.voiceSessionId && (m.role === "user" || m.role === "agent"))
+    .map((m) => {
+      const text = m.parts.map((p) => (p.type === "text" ? p.text : "")).join("").trim();
+      if (!text) return "";
+      const who = m.role === "user" ? "User" : m.agentId === agentId ? "You" : (db.getAgent(m.agentId ?? "")?.name ?? "Another agent");
+      return `${who} (chat): ${text.length > HISTORY_MESSAGE_CHARS ? `${text.slice(0, HISTORY_MESSAGE_CHARS)} …` : text}`;
+    })
+    .filter(Boolean)
+    .slice(-HISTORY_MESSAGES);
+  let chat = lines.join("\n");
+  if (chat.length > HISTORY_CHAT_CHARS) chat = `… ${chat.slice(-HISTORY_CHAT_CHARS)}`;
+  if (chat) parts.push(chat);
+  return parts.join("\n\n");
+}
+
 export class VoiceCallError extends Error {
   constructor(
     readonly status: number,

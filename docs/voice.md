@@ -104,7 +104,10 @@ and the agent settings say so. The call records the provider it actually used.
 - **Two roles.** The realtime model is only the **voice**: it listens, answers within about
   a second, can be interrupted, and hands every piece of real work to the agent with a few
   tools (`give_task`, `steer`, `get_status`, `cancel_task`, `decide`; see *Bridge*). The **agent** does the work in
-  its normal session with its normal subscription and tools.
+  its normal session with its normal subscription and tools. That includes memory and
+  instructions: the voice has neither, so a spoken "remember this" or "talk to me like this
+  from now on" also goes to the agent as a task; the voice's instructions say so explicitly,
+  otherwise the voice model answered by itself that it cannot remember anything.
 - **Starting a call** (`POST /api/voice/session`): the hub checks that voice mode is on and
   the provider has a key, mints a **short-lived token** with the provider (60 seconds, only
   needed to open the connection; an open call keeps running) and records the call. It
@@ -125,7 +128,10 @@ and the agent settings say so. The call records the provider it actually used.
   WebSocket instead of WebRTC because xAI offers only WebSockets; the audio is 24 kHz PCM
   both ways.
 - **Persona.** The voice's instructions contain the agent's name and system prompt (its
-  character), the project title and instructions, the project summary, the user's name and
+  character), the project title and instructions, the project summary, the recent history
+  (`voiceHistory` in `voice.ts`: the last three calls with this agent, their summary or what was
+  said, and up to twelve chat messages the summary does not cover yet, because it is only
+  written a while after the last message), the user's name and
   the rules of a spoken conversation: short sentences, never read out Markdown, code or
   paths, never invent results, pass on what the agent reports.
 - **Turn taking:** the provider detects the end of speech (server VAD), transcribes what the
@@ -316,6 +322,12 @@ speaks about it. What is reported:
 "Done" means the turn is over (the agent is idle again), not that a message closed: a steer
 or an @mention closes the running reply mid-turn. The bridge collects the closed messages of
 the turn and reports them together once.
+
+**Chat during a call.** A message the user writes in the chat while a call runs goes to the
+agent like any chat message (the agent's answer is reported like a task's result). The voice
+gets it as context, starting with `[Chat]` instead of `[Work]`, so it knows what "I sent it
+to you" means and does not hand the same thing over again (`onChatMessage` in
+`voice-bridge.ts`). Test: `test/run-e2e.sh voice-bridge` (1b), `test/unit-voice-history.ts`.
 
 Reports that are not urgent keep at least 5 s apart. The voice only speaks one answer at a
 time: a report that comes while it speaks or while the user talks waits for the end of the
