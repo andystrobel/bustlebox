@@ -1,0 +1,13 @@
+#!/bin/zsh
+# Starts a throwaway server, runs the e2e test for the given runtime, stops the server.
+set -u
+cd "$(dirname "$0")/.."
+export BUSTLEBOX_DATA_DIR=$(mktemp -d /tmp/bb-e2e-data.XXXX) BUSTLEBOX_PORT=${BUSTLEBOX_PORT:-47811}
+node_modules/.bin/tsx src/main.ts > "$BUSTLEBOX_DATA_DIR/server.log" 2>&1 &
+SERVER=$!
+for i in {1..60}; do grep -q "runtimes:" "$BUSTLEBOX_DATA_DIR/server.log" 2>/dev/null && break; sleep 1; done
+if [[ "${1:-claude}" == guest ]]; then node_modules/.bin/tsx test/e2e-guest.ts; elif [[ "${1:-claude}" == modes ]]; then node_modules/.bin/tsx test/e2e-modes.ts; elif [[ "${1:-claude}" == round ]]; then node_modules/.bin/tsx test/e2e-round.ts; elif [[ "${1:-claude}" == memory ]]; then node_modules/.bin/tsx test/e2e-memory.ts; elif [[ "${1:-claude}" == workspace ]]; then node_modules/.bin/tsx test/e2e-workspace.ts; elif [[ "${1:-claude}" == knowledge ]]; then node_modules/.bin/tsx test/e2e-knowledge.ts; elif [[ "${1:-claude}" == trust ]]; then node_modules/.bin/tsx test/e2e-trust.ts; elif [[ "${1:-claude}" == social ]]; then node_modules/.bin/tsx test/e2e-social.ts; elif [[ "${1:-claude}" == gemini-rules ]]; then node_modules/.bin/tsx test/e2e-gemini-rules.ts; elif [[ "${1:-claude}" == hosts ]]; then node_modules/.bin/tsx test/e2e-hosts.ts; elif [[ "${1:-claude}" == migrate ]]; then node_modules/.bin/tsx test/e2e-migrate.ts; elif [[ "${1:-claude}" == routines ]]; then node_modules/.bin/tsx test/e2e-routines.ts; elif [[ "${1:-claude}" == agents ]]; then node_modules/.bin/tsx test/e2e-agents.ts; elif [[ "${1:-claude}" == settings ]]; then node_modules/.bin/tsx test/e2e-settings.ts; elif [[ "${1:-claude}" == share-port ]]; then node_modules/.bin/tsx test/e2e-share-port.ts; elif [[ "${1:-claude}" == documents ]]; then node_modules/.bin/tsx test/e2e-documents.ts; elif [[ "${1:-claude}" == create-project ]]; then node_modules/.bin/tsx test/e2e-create-project.ts; elif [[ "${1:-claude}" == voice ]]; then node_modules/.bin/tsx test/e2e-voice.ts; elif [[ "${1:-claude}" == voice-bridge ]]; then node_modules/.bin/tsx test/e2e-voice-bridge.ts; elif [[ "${1:-claude}" == voice-preview ]]; then node_modules/.bin/tsx test/e2e-voice-preview.ts; elif [[ "${1:-claude}" == voice-context ]]; then node_modules/.bin/tsx test/e2e-voice-context.ts; elif [[ "${1:-claude}" == dictation ]]; then node_modules/.bin/tsx test/e2e-dictation.ts; elif [[ "${1:-claude}" == voice-relay ]]; then node_modules/.bin/tsx test/e2e-voice-relay.ts; elif [[ "${1:-claude}" == voice-results ]]; then node_modules/.bin/tsx test/e2e-voice-results.ts; else node_modules/.bin/tsx test/e2e.ts "${1:-claude}"; fi
+CODE=$?
+kill $SERVER; wait $SERVER 2>/dev/null
+echo "--- server log"; tail -${TAILN:-20} "$BUSTLEBOX_DATA_DIR/server.log"
+exit $CODE

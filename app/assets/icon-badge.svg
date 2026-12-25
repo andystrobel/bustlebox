@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Android status-bar badge: only the alpha channel counts, so white on transparent.
+       Cube silhouette from icon.svg with the edges cut out as gaps. -->
+  <defs>
+    <mask id="cuts">
+      <rect width="1024" height="1024" fill="#fff"/>
+      <path d="M512 520 L512 780" stroke="#000" stroke-width="44" stroke-linecap="round"/>
+      <path d="M264 410 L512 530 L760 410" fill="none" stroke="#000" stroke-width="44" stroke-linejoin="round"/>
+    </mask>
+  </defs>
+  <g transform="translate(512 512) scale(1.25) translate(-512 -470)" fill="#fff">
+    <path d="M512 300 L740 410 L740 650 L512 760 L284 650 L284 410 Z" mask="url(#cuts)"/>
+    <circle cx="420" cy="232" r="28"/>
+    <circle cx="512" cy="200" r="32"/>
+    <circle cx="604" cy="232" r="28"/>
+  </g>
+</svg>

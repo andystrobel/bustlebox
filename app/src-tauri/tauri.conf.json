@@ -1,0 +1,66 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "productName": "Bustlebox",
+  "version": "0.6.74",
+  "identifier": "app.bustlebox.desktop",
+  "build": {
+    "frontendDist": "../dist",
+    "devUrl": "http://127.0.0.1:1420",
+    "beforeDevCommand": "pnpm dev",
+    "beforeBuildCommand": "pnpm build && ../scripts/prepare-resources.sh"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Bustlebox",
+        "width": 1280,
+        "height": 820,
+        "minWidth": 900,
+        "minHeight": 600,
+        "resizable": true,
+        "titleBarStyle": "Overlay",
+        "hiddenTitle": true,
+        "dragDropEnabled": false,
+        "trafficLightPosition": {
+          "x": 16,
+          "y": 20
+        }
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; connect-src 'self' ipc: wss://api.openai.com wss://api.x.ai http://ipc.localhost http://*:47800 ws://*:47800 http://127.0.0.1:47811 ws://127.0.0.1:47811; img-src 'self' data: blob: http://*:47800 http://127.0.0.1:47811; style-src 'self' 'unsafe-inline'; font-src 'self' data:"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "app",
+      "dmg"
+    ],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "resources": {
+      "resources/node": "server/node",
+      "resources/server.mjs": "server/server.mjs",
+      "resources/web/": "server/web/"
+    },
+    "category": "DeveloperTool",
+    "shortDescription": "Your agents, your machines.",
+    "macOS": {
+      "minimumSystemVersion": "14.0"
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDEyOEU4MDY1QTU0NDZGQUYKUldTdmIwU2xaWUNPRWp2MndwcXF6NmVJVk9FUDQvVGlPUHpZS0cxL2sxWkdrZFhyVjNPSjVLamgK",
+      "endpoints": [
+        "https://github.com/andystrobel/bustlebox/releases/latest/download/latest.json"
+      ]
+    }
+  }
+}

@@ -1,0 +1,343 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/inter";
+@import "@fontsource/jetbrains-mono/400.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+    --font-heading: var(--font-sans);
+    /* Typography: Inter, JetBrains Mono, only 400 and 500. */
+    --font-sans: "Inter Variable", Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --font-weight-semibold: 500;
+    --font-weight-bold: 500;
+    --color-sidebar-ring: var(--sidebar-ring);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar: var(--sidebar);
+    --color-chart-5: var(--chart-5);
+    --color-chart-4: var(--chart-4);
+    --color-chart-3: var(--chart-3);
+    --color-chart-2: var(--chart-2);
+    --color-chart-1: var(--chart-1);
+    --color-ring: var(--ring);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: calc(var(--radius) * 1.8);
+    --radius-3xl: calc(var(--radius) * 2.2);
+    --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+    --background: oklch(1 0 0);
+    --foreground: oklch(0.145 0 0);
+    --card: oklch(1 0 0);
+    --card-foreground: oklch(0.145 0 0);
+    --popover: oklch(1 0 0);
+    --popover-foreground: oklch(0.145 0 0);
+    --primary: oklch(0.205 0 0);
+    --primary-foreground: oklch(0.985 0 0);
+    --secondary: oklch(0.97 0 0);
+    --secondary-foreground: oklch(0.205 0 0);
+    --muted: oklch(0.97 0 0);
+    --muted-foreground: oklch(0.556 0 0);
+    --accent: oklch(0.97 0 0);
+    --accent-foreground: oklch(0.205 0 0);
+    --destructive: oklch(0.577 0.245 27.325);
+    --border: oklch(0.922 0 0);
+    --input: oklch(0.922 0 0);
+    --ring: oklch(0.708 0 0);
+    --chart-1: oklch(0.87 0 0);
+    --chart-2: oklch(0.556 0 0);
+    --chart-3: oklch(0.439 0 0);
+    --chart-4: oklch(0.371 0 0);
+    --chart-5: oklch(0.269 0 0);
+    --radius: 0.625rem;
+    --sidebar: oklch(0.985 0 0);
+    --sidebar-foreground: oklch(0.145 0 0);
+    --sidebar-primary: oklch(0.205 0 0);
+    --sidebar-primary-foreground: oklch(0.985 0 0);
+    --sidebar-accent: oklch(0.97 0 0);
+    --sidebar-accent-foreground: oklch(0.205 0 0);
+    --sidebar-border: oklch(0.922 0 0);
+    --sidebar-ring: oklch(0.708 0 0);
+}
+
+.dark {
+    --background: oklch(0.145 0 0);
+    --foreground: oklch(0.985 0 0);
+    --card: oklch(0.205 0 0);
+    --card-foreground: oklch(0.985 0 0);
+    --popover: oklch(0.205 0 0);
+    --popover-foreground: oklch(0.985 0 0);
+    --primary: oklch(0.922 0 0);
+    --primary-foreground: oklch(0.205 0 0);
+    --secondary: oklch(0.269 0 0);
+    --secondary-foreground: oklch(0.985 0 0);
+    --muted: oklch(0.269 0 0);
+    --muted-foreground: oklch(0.708 0 0);
+    --accent: oklch(0.269 0 0);
+    --accent-foreground: oklch(0.985 0 0);
+    --destructive: oklch(0.704 0.191 22.216);
+    --border: oklch(1 0 0 / 10%);
+    --input: oklch(1 0 0 / 15%);
+    --ring: oklch(0.556 0 0);
+    --chart-1: oklch(0.87 0 0);
+    --chart-2: oklch(0.556 0 0);
+    --chart-3: oklch(0.439 0 0);
+    --chart-4: oklch(0.371 0 0);
+    --chart-5: oklch(0.269 0 0);
+    --sidebar: oklch(0.205 0 0);
+    --sidebar-foreground: oklch(0.985 0 0);
+    --sidebar-primary: oklch(0.488 0.243 264.376);
+    --sidebar-primary-foreground: oklch(0.985 0 0);
+    --sidebar-accent: oklch(0.269 0 0);
+    --sidebar-accent-foreground: oklch(0.985 0 0);
+    --sidebar-border: oklch(1 0 0 / 10%);
+    --sidebar-ring: oklch(0.556 0 0);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    }
+  body {
+    @apply bg-background text-foreground;
+    }
+  button:not(:disabled), [role="button"]:not(:disabled) {
+    cursor: pointer;
+    }
+  html {
+    @apply font-sans;
+    }
+}
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  body {
+    font-size: 0.875rem;
+    line-height: 1.4285714285714286;
+    letter-spacing: -0.005em;
+    font-synthesis-weight: none;
+    text-rendering: optimizeLegibility;
+  }
+  code, kbd, pre, samp {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Chat message text (agent markdown and plain user text): 14px / 22px, -0.0025em. */
+.prose-chat,
+.chat-text {
+  font-size: 0.875rem;
+  line-height: 1.5714285714285714;
+  letter-spacing: -0.0025em;
+  @apply break-words;
+}
+/* Bold message text: Semibold. */
+.prose-chat strong, .prose-chat b { font-weight: 600; }
+.prose-chat > * + * { @apply mt-2.5; }
+.prose-chat h1, .prose-chat h2, .prose-chat h3 { @apply mt-4 font-medium; }
+.prose-chat h1 { @apply text-base; }
+.prose-chat h2, .prose-chat h3 { @apply text-sm; }
+.prose-chat ul { @apply list-disc pl-5; }
+.prose-chat ol { @apply list-decimal pl-5; }
+.prose-chat li + li { @apply mt-1; }
+.prose-chat a { @apply text-sky-600 underline underline-offset-2 dark:text-sky-400; }
+.prose-chat :not(pre) > code { @apply rounded bg-muted px-1 py-0.5 font-mono text-[0.85em]; }
+/* A file the agent names: looks like a link, opens the current file in the side panel. */
+.prose-chat .file-link { @apply inline cursor-pointer text-left text-sky-600 underline decoration-sky-600/40 underline-offset-2 hover:decoration-sky-600 dark:text-sky-400; overflow-wrap: anywhere; }
+.prose-chat .file-link > code { color: inherit; }
+.prose-chat pre { @apply overflow-x-auto rounded-lg bg-muted p-3 font-mono text-xs leading-normal; letter-spacing: 0; }
+.prose-chat blockquote { @apply border-l-2 pl-3 text-muted-foreground; }
+/* As a grid item, the text block must not grow to the table's width (min-width: auto would). */
+.prose-chat { min-width: 0; max-width: 100%; }
+.prose-chat .table-scroll { @apply max-w-full overflow-x-auto; }
+.prose-chat table { @apply w-full border-collapse text-xs; }
+.prose-chat th, .prose-chat td { @apply border px-2 py-1 text-left; }
+.prose-chat hr { @apply my-4; }
+
+html, body, #root { @apply h-full overscroll-none; }
+body { -webkit-user-select: none; user-select: none; }
+.prose-chat, textarea, input, pre, code { -webkit-user-select: text; user-select: text; }
+
+/* Agent avatars: squircle mask (see docs/THIRD_PARTY.md, Apache-2.0). */
+.avatar-squircle {
+  border-radius: 0;
+  mask: url("./assets/avatar-squircle.svg") center / 100% 100% no-repeat;
+  -webkit-mask: url("./assets/avatar-squircle.svg") center / 100% 100% no-repeat;
+}
+
+/* Sidebar while an agent works: the status dot grows into a small speech bubble with three
+   hopping dots (springy), and shrinks back into the dot when the agent is done. */
+.status-dot {
+  transition: transform 160ms ease-in 0ms, background-color 200ms;
+}
+[data-working] > .status-dot,
+[data-in-call] > .status-dot {
+  transform: scale(0);
+}
+/* In a voice call: the dot grows into a red badge with sound waves. */
+@keyframes call-badge-in {
+  from { transform: scale(0.4); }
+}
+.call-badge { animation: call-badge-in 280ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+:not([data-working]) > .status-dot {
+  transition: transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1) 140ms, background-color 200ms;
+}
+.status-typing {
+  position: absolute;
+  right: -7px;
+  bottom: -5px;
+  height: 10px;
+  padding: 0 3px;
+  display: flex;
+  align-items: center;
+  gap: 1.5px;
+  border-radius: 9999px;
+  background: var(--popover);
+  /* A fine grey edge and a small, soft shadow; the sidebar row does not clip it. */
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.1), 0 1px 3px rgb(0 0 0 / 0.12);
+  pointer-events: none;
+  /* Grows out of / shrinks into the status dot, which sits here in the bubble. */
+  transform-origin: 50% 35%;
+  transform: scale(0.2);
+  opacity: 0;
+  transition: transform 200ms cubic-bezier(0.55, 0, 0.75, 0), opacity 160ms ease-in 40ms;
+}
+[data-working] > .status-typing {
+  transform: scale(1);
+  opacity: 1;
+  transition: transform 380ms cubic-bezier(0.34, 1.56, 0.64, 1) 60ms, opacity 120ms ease-out 60ms;
+}
+.dark .status-typing {
+  background: oklch(0.34 0 0);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.26), 0 1px 3px rgb(0 0 0 / 0.5);
+}
+.status-typing i {
+  display: block;
+  width: 2.5px;
+  height: 2.5px;
+  border-radius: 9999px;
+  background: var(--color-zinc-400);
+  opacity: 0;
+  transition: opacity 120ms;
+}
+[data-working] > .status-typing i {
+  opacity: 0.55;
+  transition: opacity 200ms ease-out 260ms;
+  animation: status-typing-hop 1.2s ease-in-out 320ms infinite;
+}
+[data-working] > .status-typing i:nth-child(2) { animation-delay: 470ms; }
+[data-working] > .status-typing i:nth-child(3) { animation-delay: 620ms; }
+@keyframes status-typing-hop {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.55; }
+  30% { transform: translateY(-1.5px); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .status-dot, .status-typing, .status-typing i { transition: none !important; }
+  [data-working] > .status-typing i { animation: none; opacity: 1; }
+}
+
+/* Chips for @mentions and project links: one look everywhere (grey surface, grey hairline). */
+.mention-chip,
+.project-chip {
+  border-radius: 0.3125rem;
+  background: var(--color-muted);
+  color: inherit;
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-foreground) 14%, transparent);
+}
+.mention-chip {
+  font-weight: 500;
+}
+/* In the composer the chip is drawn behind the textarea: same metrics as plain text, or the caret drifts. */
+[data-composer-backdrop] .mention-chip {
+  font-weight: inherit;
+}
+.bg-primary .mention-chip,
+.bg-primary .project-chip {
+  background: color-mix(in oklab, var(--primary-foreground) 22%, transparent);
+  box-shadow: none;
+}
+
+/* While a panel is being resized: no width animation, no text selection. */
+html[data-resizing] * {
+  transition: none !important;
+  user-select: none !important;
+  cursor: col-resize !important;
+}
+
+/* Phone/browser (served by the hub): keep clear of the notch and the home bar. */
+.web-app #root {
+  position: fixed;
+  /* The insets define the size; height: 100% (below) would push the bottom past the home bar. */
+  height: auto !important;
+  /* Bottom 0: the app reaches the screen edge; the composer keeps clear of the home bar itself. */
+  inset: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+}
+.web-app .h-screen {
+  height: 100% !important;
+}
+/* Composer at the bottom edge, just above the home bar (no extra gap); with the keyboard up the home bar is gone. */
+.web-app [data-composer-dock] {
+  /* No home bar (Android): 6px. With one (iPhone, 34px): the composer goes down to the bar. */
+  padding-bottom: calc(max(0px, 0.375rem - env(safe-area-inset-bottom)) + max(0px, env(safe-area-inset-bottom) - 2.125rem));
+}
+.web-app.keyboard-open [data-composer-dock] {
+  padding-bottom: 0.5rem;
+}
+/* svh is the whole screen incl. notch and home bar on iOS: inside the inset root it would push the composer off screen. */
+.web-app [data-slot="sidebar-wrapper"] {
+  min-height: 0 !important;
+}
+
+/* Touch screens: 16px in text fields, or iOS zooms the page when the keyboard comes up. */
+@media (pointer: coarse) {
+  input, textarea, select { font-size: 16px !important; }
+  /* The chip backdrop must match the composer textarea exactly, or the caret drifts. */
+  [data-composer-backdrop] { font-size: 16px !important; }
+  /* A long press opens Bustlebox's own message menu, not the system's text selection. */
+  .select-text { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+}
+
+/* Voice call screen: the ring around the agent (see components/voice/call-view.tsx). */
+@keyframes call-ring-breathe {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+.call-ring-breathe { animation: call-ring-breathe 2.4s ease-in-out infinite; }
+/* A segment travelling along the squircle outline (thinking, agent working). */
+@keyframes call-ring-travel {
+  to { stroke-dashoffset: -100; }
+}
+.call-ring-travel { animation: call-ring-travel 1.3s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .call-ring-breathe, .call-ring-travel { animation: none; }
+}

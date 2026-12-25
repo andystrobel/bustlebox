@@ -1,0 +1,7 @@
+{
+  "name": "bustlebox",
+  "private": true,
+  "license": "MIT",
+  "packageManager": "pnpm@11.22.0",
+  "workspaces": ["server", "app"]
+}

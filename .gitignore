@@ -1,0 +1,9 @@
+node_modules/
+.spike-state/
+*/src/codex-types/
+.cache/
+app/src-tauri/resources/
+app/src-tauri/target/
+app/dist/
+server/dist/
+.scratch/
