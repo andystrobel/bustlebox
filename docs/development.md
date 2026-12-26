@@ -55,6 +55,7 @@ server/test/run-e2e.sh agents      # hub + second host: guests across computers,
 server/test/run-e2e.sh <suite>     # guest, modes, round, memory, workspace, knowledge, trust,
                                    # social, gemini-rules, hosts, migrate, settings, share-port, documents
 node_modules/.bin/tsx server/test/e2e-restart.ts   # a restart cuts off an answer; the request is sent again
+node_modules/.bin/tsx server/test/e2e-slots.ts     # an idle session makes room at the session limit and resumes later
 node_modules/.bin/tsx server/test/unit-workspace.ts
 pnpm --filter @bustlebox/server typecheck && pnpm --filter @bustlebox/app typecheck
 ```

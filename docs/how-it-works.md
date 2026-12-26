@@ -60,7 +60,12 @@ wait until it is done (**after**); this is set per agent and can be chosen per m
 Several messages sent in quick succession are bundled into one turn.
 
 At most four sessions run in parallel per computer (`BUSTLEBOX_MAX_SESSIONS`); further
-requests wait in a queue and are shown as such.
+requests wait in a queue and are shown as such. A session stays open after its turn, so an
+open but idle session still takes a slot. When a request would have to wait, the hub parks
+the session that has been idle longest instead: it closes the CLI process but keeps the
+session on record, and the next message to that agent in that project resumes the same
+conversation. The queue therefore only holds requests back while all slots are busy
+working (or starting, or waiting for an approval).
 
 ## Terms
 

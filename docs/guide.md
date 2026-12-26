@@ -177,7 +177,9 @@ Otherwise a small dot shows the state: green = ready, blue = waiting for your ap
 grey = queued or offline, red = error. Each project's own dot
 shows what happens in that project. An agent can work in several projects at the same
 time, so writing to a busy agent in another of its projects is fine; it answers there in
-parallel (up to four sessions per computer, then it waits its turn).
+parallel (up to four at a time per computer, then it waits its turn). Agents that are just
+sitting idle don't count against that: the longest-idle one makes room and picks up its
+conversation where it left off the next time you write to it.
 
 Agents see who else is there and when to involve them follows from their instructions, so
 "ask Juno for the copy" in Atlas' instructions is enough to make it a habit.

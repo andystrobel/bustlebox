@@ -113,6 +113,10 @@ interface Seat {
   turnModel: string | null;
   /** When this seat left idle. */
   busySince: number | null;
+  /** When this seat last became idle; the longest-idle session is parked first. */
+  idleSince: number;
+  /** The session was parked to free its slot; its runtime session is still on record. */
+  parked: boolean;
   /** The agent whose request this turn answers; the reply goes back to it. */
   replyTo: string | null;
   /** Round this seat is currently speaking in. */
@@ -254,6 +258,8 @@ export class SessionManager {
         generation: 0,
         turnModel: null,
         busySince: null,
+        idleSince: 0,
+        parked: false,
         replyTo: null,
         roundId: null,
         roundTurn: false,
@@ -282,6 +288,7 @@ export class SessionManager {
     const busy = activity !== "idle" && activity !== "error" && activity !== "offline";
     if (busy && seat.busySince === null) seat.busySince = Date.now();
     if (!busy) seat.busySince = null;
+    if (activity === "idle") seat.idleSince = Date.now();
     seat.activity = activity;
     this.emitProject(seat.projectId);
   }
@@ -400,6 +407,8 @@ export class SessionManager {
       if (this.runningCount(hostId) >= this.options.maxParallelSessions) {
         if (!this.waiting.includes(seat.key)) this.waiting.push(seat.key);
         this.setActivity(seat, "queued");
+        // An idle session only holds its slot: park it, closing it frees the slot for this one.
+        void this.parkIdleSession(hostId);
         return;
       }
       try {
@@ -818,6 +827,7 @@ export class SessionManager {
         seat.needsContext = true;
       }
       seat.sessionRow = row;
+      seat.parked = false;
       const info = folder === workspace.projectFolder ? { config: [], rules: [] } : await host.inspectFolder(folder);
       const trusted = await this.folderTrust(seat, host, folder, info);
       let systemPrompt = buildSystemPrompt(agent, this.locator.uiLanguage(), {
@@ -953,11 +963,18 @@ export class SessionManager {
     return accessEnv(profile);
   }
 
-  private async closeSession(seat: Seat, reason: string): Promise<void> {
+  /**
+   * Closes the session. A parked session keeps its runtime session open in the
+   * database, so the next message resumes the same conversation.
+   */
+  private async closeSession(seat: Seat, reason: string, park = false): Promise<void> {
     const session = seat.session;
     seat.session = null;
     if (session) seat.generation++;
-    if (seat.sessionRow) this.db.endRuntimeSession(seat.sessionRow.id, reason);
+    if (seat.sessionRow && !park) this.db.endRuntimeSession(seat.sessionRow.id, reason);
+    // Closing a parked seat for good (project closed, shutdown, …) ends its kept session too.
+    if (seat.parked && !park && !session) this.forgetParked(seat, reason);
+    if (park) seat.parked = true;
     seat.sessionRow = null;
     if (seat.inTurn) this.finishTurn(seat, "interrupted");
     for (const [id, approval] of this.approvals) {
@@ -967,6 +984,44 @@ export class SessionManager {
     // A new message may have started a fresh session meanwhile: don't report that one as idle.
     if (!seat.session && !seat.starting && !seat.inTurn) this.setActivity(seat, "idle");
     this.startWaiting();
+  }
+
+  /** An open session that is doing nothing and has nothing pending. */
+  private parkable(seat: Seat): boolean {
+    if (!seat.session || seat.starting || seat.inTurn || seat.routine || seat.activity !== "idle") return false;
+    if (seat.queue.length > 0 || seat.reactionNotes.length > 0 || seat.roundPrompt || seat.restartAfterTurn) return false;
+    for (const approval of this.approvals.values()) if (approval.seatKey === seat.key) return false;
+    return true;
+  }
+
+  /**
+   * The slot limit counts open sessions, and sessions stay open after a turn.
+   * Parks the longest-idle session on the host so a waiting seat can start;
+   * the limit then only holds back agents that really work at the same time.
+   */
+  private async parkIdleSession(hostId: string): Promise<void> {
+    let oldest: Seat | null = null;
+    for (const seat of this.seats.values()) {
+      if (!this.parkable(seat) || this.db.getAgent(seat.agentId)?.hostId !== hostId) continue;
+      if (!oldest || seat.idleSince < oldest.idleSince) oldest = seat;
+    }
+    if (oldest) await this.closeSession(oldest, "parked", true);
+  }
+
+  /** A parked session will not be resumed: the next message starts a fresh one. */
+  private forgetParked(seat: Seat, reason: string): void {
+    seat.parked = false;
+    const row = this.db.activeRuntimeSession(seat.projectId, seat.agentId);
+    if (row) this.db.endRuntimeSession(row.id, reason);
+  }
+
+  /** A turn ended: if seats on this host wait for a slot, make room. */
+  private makeRoom(hostId: string): void {
+    const waits = this.waiting.some((key) => {
+      const seat = this.seats.get(key);
+      return !!seat && this.db.getAgent(seat.agentId)?.hostId === hostId;
+    });
+    if (waits) void this.parkIdleSession(hostId);
   }
 
   private startWaiting(): void {
@@ -1250,6 +1305,7 @@ export class SessionManager {
     }
     if (seat.queue.length > 0) this.scheduleFlush(seat);
     else if (seat.reactionNotes.length > 0 && seat.session) this.scheduleFlush(seat, REACTION_DEBOUNCE_MS);
+    else this.makeRoom(this.db.getAgent(seat.agentId)?.hostId ?? "");
   }
 
   /**
@@ -1561,7 +1617,11 @@ export class SessionManager {
       before.accessProfileId !== after.accessProfileId ||
       before.name !== after.name;
     for (const seat of this.seats.values()) {
-      if (seat.agentId !== after.id || !seat.session) continue;
+      if (seat.agentId !== after.id) continue;
+      if (!seat.session) {
+        if (restart && seat.parked) this.forgetParked(seat, "agent_changed");
+        continue;
+      }
       if (restart) {
         // Takes effect with the next turn; a running turn finishes first.
         if (!seat.inTurn) await this.closeSession(seat, "agent_changed");
